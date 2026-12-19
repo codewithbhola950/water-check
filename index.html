@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intelligent Water Quality Monitoring System (IWQMS)</title>
+<style>
+/* THEME VARIABLES: light is the default; [data-theme="dark"] overrides them */
+:root{--bg:#f8fafc;--card:#fff;--text:#0f172a;--muted:#64748b;--line:#e2e8f0;--blue:#2563eb;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--water:#38bdf8;--surf:#f1f5f9;--surf2:#e2e8f0;--ink2:#334155;--ink3:#475569;--spbg:#f8fafc;--s-bg:#dcfce7;--s-fg:#15803d;--w-bg:#fef3c7;--w-fg:#b45309;--d-bg:#fee2e2;--d-fg:#b91c1c;--s-fg2:#16a34a;--w-fg2:#d97706;--d-fg2:#dc2626;--bs-bg:#ecfdf5;--bs-fg:#047857;--bw-bg:#fffbeb;--bd-bg:#fef2f2;--rv-bg:#fff1f2;--rv-fg:#9f1239;--rc-fg:#92400e;--ro-bg:#f0fdf4;--ro-fg:#166534;--pipe-bg:#cbd5e1;--pipe-bd:#64748b;--needle:#0f172a;--needle-bd:#fff;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#111a2e;--text:#e5e7eb;--muted:#94a3b8;--line:#243049;--blue:#60a5fa;--surf:#1a2540;--surf2:#2a3858;--ink2:#cbd5e1;--ink3:#94a3b8;--spbg:#0e1627;--s-bg:#0f3a2a;--s-fg:#6ee7b7;--w-bg:#3d2e0a;--w-fg:#fcd34d;--d-bg:#451a1f;--d-fg:#fca5a5;--s-fg2:#34d399;--w-fg2:#fbbf24;--d-fg2:#f87171;--bs-bg:#0b2e22;--bs-fg:#6ee7b7;--bw-bg:#33260a;--bd-bg:#3a1519;--rv-bg:#3a1519;--rv-fg:#fda4af;--rc-fg:#fcd34d;--ro-bg:#0b2e22;--ro-fg:#86efac;--pipe-bg:#334155;--pipe-bd:#64748b;--needle:#f8fafc;--needle-bd:#0f172a;color-scheme:dark}
+body,.card,header,.sp,.btn{transition:background-color .25s,border-color .25s,color .25s}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{background:var(--bg);color:var(--text);padding:24px;line-height:1.5}
+.container{max-width:1200px;margin:0 auto}
+header{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin-bottom:24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+header h1{font-size:22px}header p{font-size:13.5px;color:var(--muted);margin-top:2px}
+.badges{display:flex;gap:10px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;padding:6px 12px;font-size:12px;font-weight:600;border-radius:20px;border:1px solid var(--line);background:var(--surf);color:var(--ink2)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:24px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:24px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card-title{font-size:16px;font-weight:700;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:20px}
+.btn{padding:8px 12px;font-size:12px;font-weight:600;background:var(--surf);color:var(--ink2);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--surf2)}
+.slider-group{margin-bottom:18px}
+.slider-header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;font-weight:600;margin-bottom:6px}
+.slider-limit{font-size:11px;font-weight:500;color:var(--muted);margin-left:auto}
+.slider-val{font-family:monospace;color:var(--blue);font-size:14px;min-width:84px;text-align:right}
+input[type=range]{width:100%;height:6px;border-radius:3px;background:var(--surf2);outline:none;-webkit-appearance:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--blue);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--blue);cursor:pointer}
+/* spectrum charts */
+.sp{margin-bottom:22px;padding:14px 16px;background:var(--spbg);border:1px solid var(--line);border-radius:10px}
+.sp-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+.sp-title{font-size:13.5px;font-weight:700}
+.pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:12px;text-transform:uppercase;letter-spacing:.3px}
+.pill.safe{background:var(--s-bg);color:var(--s-fg)}.pill.warn{background:var(--w-bg);color:var(--w-fg)}.pill.danger{background:var(--d-bg);color:var(--d-fg)}
+.track{position:relative;height:24px;margin-bottom:8px}
+.bar{width:100%;height:12px;border-radius:6px;position:absolute;top:6px;display:flex;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.15)}
+.bar div.safe{background:var(--green)}.bar div.warn{background:var(--amber)}.bar div.danger{background:var(--red)}
+.needle{position:absolute;top:0;width:4px;height:24px;background:var(--needle);border:1.5px solid var(--needle-bd);border-radius:2px;transform:translateX(-50%);transition:left .15s ease-out;box-shadow:0 1px 4px rgba(0,0,0,.5);z-index:5}
+.legend{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);gap:8px}
+.zone{flex:1}.zone:nth-child(1){text-align:left}.zone:nth-child(2){text-align:center}.zone:nth-child(3){text-align:right}
+.zone b{display:block}.zone b.safe{color:var(--s-fg2)}.zone b.warn{color:var(--w-fg2)}.zone b.danger{color:var(--d-fg2)}
+/* valve */
+.pipe-section{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:24px 16px;position:relative;display:flex;align-items:center;justify-content:center;margin-top:10px;overflow:hidden}
+.pipe{width:100%;height:50px;background:var(--pipe-bg);border:3px solid var(--pipe-bd);border-radius:6px;position:relative;overflow:hidden}
+.water{position:absolute;inset:0;background:repeating-linear-gradient(-45deg,var(--water),var(--water) 15px,#0284c7 15px,#0284c7 30px);background-size:200% 100%;animation:flow 1.2s linear infinite;transition:opacity .3s}
+.water.stopped{animation-play-state:paused;opacity:.15}
+@keyframes flow{0%{background-position:100% 0}100%{background-position:0 0}}
+.valve{position:absolute;z-index:10;display:flex;flex-direction:column;align-items:center}
+.coil{width:38px;height:44px;background:#334155;border-radius:4px;border:2px solid #0f172a}
+.gate{width:14px;height:54px;background:#dc2626;border:2px solid #7f1d1d;margin-top:-4px;transition:transform .4s ease-in-out;transform:translateY(-38px)}
+.gate.closed{transform:translateY(0)}
+.pipe-status{margin-top:14px;font-size:13px;font-weight:700;text-align:center}
+/* decision */
+.banner{border-radius:10px;padding:20px;text-align:center;margin-bottom:20px;transition:all .3s}
+.banner.safe{background:var(--bs-bg);border:2px solid var(--green)}.banner.caution{background:var(--bw-bg);border:2px solid var(--amber)}.banner.unsafe{background:var(--bd-bg);border:2px solid var(--red)}
+.status{font-size:24px;font-weight:800}
+.banner.safe .status{color:var(--bs-fg)}.banner.caution .status{color:var(--w-fg)}.banner.unsafe .status{color:var(--d-fg)}
+.sub{font-size:13.5px;font-weight:600;margin-top:6px;color:var(--ink3)}
+.reasons{list-style:none;margin-top:10px}
+.reasons li{font-size:13px;padding:9px 12px;border-radius:6px;margin-bottom:8px;border-left:4px solid}
+.reasons li.violation{background:var(--rv-bg);border-color:var(--red);color:var(--rv-fg)}
+.reasons li.caution{background:var(--bw-bg);border-color:var(--amber);color:var(--rc-fg)}
+.reasons li.ok{background:var(--ro-bg);border-color:var(--green);color:var(--ro-fg)}
+.table-wrap{overflow:auto;max-height:260px}
+table{width:100%;border-collapse:collapse;font-size:12px;text-align:left}
+th{background:var(--surf);color:var(--ink3);padding:8px 10px;position:sticky;top:0;border-bottom:1px solid var(--line)}
+td{padding:8px 10px;border-bottom:1px solid var(--surf);color:var(--ink2);white-space:nowrap}
+.st{padding:2px 6px;border-radius:4px;font-weight:700;font-size:11px}
+.st.safe{background:var(--s-bg);color:var(--s-fg)}.st.caution{background:var(--w-bg);color:var(--w-fg)}.st.unsafe{background:var(--d-bg);color:var(--d-fg)}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Intelligent Water Quality Monitoring System</h1>
+      <p>Sarala Birla University | Department of Computer Science &amp; Engineering</p>
+    </div>
+    <div class="badges">
+      <button class="btn" id="themeBtn" onclick="toggleTheme()" aria-label="Toggle dark or light mode"></button>
+      <span class="badge"><span class="dot"></span> IoT Edge Node: ESP32-S3</span>
+      <span class="badge">Standard: BIS IS 10500:2012</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <div class="card-title"><span>Live Chemical Sensor Inputs</span></div>
+        <div class="presets">
+          <button class="btn" onclick="applyPreset('clean')">Clean Tap Water</button>
+          <button class="btn" onclick="applyPreset('fluoride')">High Fluoride</button>
+          <button class="btn" onclick="applyPreset('acid')">Acid Factory Waste</button>
+          <button class="btn" onclick="applyPreset('sewage')">Sewage Ingress</button>
+        </div>
+        <div id="sliders"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Physical Cyber-Actuator: Motorized Solenoid Valve</span></div>
+        <div class="pipe-section">
+          <div class="pipe"><div class="water" id="water"></div></div>
+          <div class="valve"><div class="coil"></div><div class="gate" id="gate"></div></div>
+        </div>
+        <div class="pipe-status" id="pipeStatus"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="card-title"><span>Potability Assessment</span></div>
+        <div class="banner safe" id="banner">
+          <div class="status" id="status"></div>
+          <div class="sub" id="sub"></div>
+        </div>
+        <div class="card-title" style="font-size:14.5px"><span>Why was this decision made?</span></div>
+        <ul class="reasons" id="reasons"></ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Telemetry Audit Log</span>
+          <button class="btn" style="font-size:11px;padding:4px 8px" onclick="clearLog()">Clear</button></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time</th><th>pH</th><th>Hardness</th><th>EC</th><th>F⁻</th><th>DO</th><th>Status</th><th>Valve</th></tr></thead>
+            <tbody id="logBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><span>Chemical Parameter Safety-to-Hazard Spectrums (BIS IS 10500 / WHO)</span></div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:20px">
+      Each chart is drawn from the same limits the decision engine uses, so the needle, badge and valve action always agree.
+      Red = shutoff, amber = caution only, green = safe.
+    </p>
+    <div id="spectrums"></div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   SECTION 1: PARAMETER CONFIGURATION (PARAMS)
+   Single source of truth: limits, zones, slider ranges and messages for all 5 sensors.
+   ========================================================================== */
+/*
+   Zones are listed low -> high. A value belongs to a zone if from <= v < to
+   (or v <= to when incl:true). lvl: safe | warn | danger.
+   Only "danger" closes the valve; "warn" raises a caution. */
+const PARAMS = [
+  {id:'ph', name:'pH (Acidity / Alkalinity)', short:'pH', unit:'', dec:2, smin:3, smax:11, step:.05, def:7.4, cmin:3, cmax:11, limit:'Safe: 6.5 – 8.5',
+   zones:[
+    {to:6.5, lvl:'danger', t:'< 6.5: Acidic Hazard', d:'Pipe corrosion & toxic metal leaching', badge:'Acidic Hazard', msg:'pH is too acidic (< 6.5) -> pipe corrosion & toxic lead/copper leaching'},
+    {to:8.5, incl:true, lvl:'safe', t:'6.5 – 8.5: Safe Zone', d:'BIS standard drinking water', badge:'Safe Potable'},
+    {to:11, lvl:'danger', t:'> 8.5: Alkaline Hazard', d:'Scaling & low chlorine disinfection', badge:'Alkaline Hazard', msg:'pH is too alkaline (> 8.5) -> low chlorination efficacy & bitter taste'}]},
+  {id:'hardness', name:'Total Hardness (Calcium & Magnesium)', short:'Hardness', unit:'mg/L', dec:0, smin:20, smax:800, step:5, def:180, cmin:0, cmax:800, limit:'Safe: ≤ 600 mg/L',
+   zones:[
+    {to:200, lvl:'safe', t:'< 200 mg/L: Desirable', d:'Soft water, ideal for drinking', badge:'Soft / Ideal'},
+    {to:600, incl:true, lvl:'warn', t:'200 – 600 mg/L: Permissible', d:'Moderately hard, acceptable', badge:'Permissible Hard', msg:'Hardness above the desirable 200 mg/L (still within the 600 mg/L permissible limit)'},
+    {to:800, lvl:'danger', t:'> 600 mg/L: Scale Hazard', d:'Pipe encrustation & kidney stone risk', badge:'Severe Scale Hazard', msg:'Total hardness exceeds 600 mg/L -> heavy pipe encrustation & kidney stone risk'}]},
+  {id:'ec', name:'Electrical Conductivity (Dissolved Salts)', short:'EC', unit:'µS/cm', dec:0, smin:50, smax:2500, step:10, def:420, cmin:0, cmax:2500, limit:'Safe: ≤ 1500 µS/cm',
+   zones:[
+    {to:750, lvl:'safe', t:'< 750 µS/cm: Ideal', d:'Low dissolved mineral solids', badge:'Ideal Low TDS'},
+    {to:1500, incl:true, lvl:'warn', t:'750 – 1500 µS/cm: Acceptable', d:'Moderate natural mineralization', badge:'Moderate Minerals', msg:'Conductivity is elevated (> 750 µS/cm) but within the 1500 µS/cm limit'},
+    {to:2500, lvl:'danger', t:'> 1500 µS/cm: Hazard', d:'Industrial waste & saline contamination', badge:'Effluent Hazard', msg:'Conductivity exceeds 1500 µS/cm -> dissolved industrial salts / fertilizer runoff'}]},
+  {id:'fluoride', name:'Fluoride (F⁻)', short:'F⁻', unit:'mg/L', dec:2, smin:.1, smax:4, step:.05, def:.9, cmin:0, cmax:4, limit:'Safe: 0.5 – 1.5 mg/L',
+   zones:[
+    {to:.5, lvl:'warn', t:'< 0.5 mg/L: Deficient', d:'Higher tooth-cavity vulnerability', badge:'Tooth Decay Risk', msg:'Fluoride is low (< 0.5 mg/L) -> cavity vulnerability (health advisory only, supply not shut off)'},
+    {to:1.5, incl:true, lvl:'safe', t:'0.5 – 1.5 mg/L: Safe Window', d:'Optimal dental & bone protection', badge:'Safe Optimal Window'},
+    {to:4, lvl:'danger', t:'> 1.5 mg/L: Toxic', d:'Dental staining & skeletal fluorosis', badge:'Toxic Fluorosis Hazard', msg:'Fluoride exceeds 1.5 mg/L -> danger of dental & skeletal fluorosis'}]},
+  {id:'do', name:'Dissolved Oxygen (Freshness & Sewage Indicator)', short:'DO', unit:'mg/L', dec:2, smin:.5, smax:11, step:.1, def:7.2, cmin:0, cmax:11, limit:'Safe: ≥ 4.5 mg/L',
+   zones:[
+    {to:4.5, lvl:'danger', t:'< 4.5 mg/L: Septic Hazard', d:'Raw sewage, bacterial decay, high BOD', badge:'Septic / Sewage Hazard', msg:'Dissolved oxygen below 4.5 mg/L -> organic decay & possible raw sewage leak'},
+    {to:6.5, lvl:'warn', t:'4.5 – 6.5 mg/L: Marginal', d:'Stagnant water, low aeration', badge:'Marginal / Stagnant', msg:'Dissolved oxygen is marginal (4.5 – 6.5 mg/L) -> possible stagnation'},
+    {to:11, lvl:'safe', t:'> 6.5 mg/L: Fresh & Pure', d:'Well-oxygenated drinking water', badge:'Fresh & Pure'}]}
+];
+
+/* ==========================================================================
+   SECTION 2: SCENARIO PRESETS (PRESETS)
+   Sensor values loaded by the four quick-scenario buttons.
+   ========================================================================== */
+const PRESETS = {
+  clean:   {ph:7.4, hardness:180, ec:420,  fluoride:.9,  do:7.2},
+  fluoride:{ph:7.2, hardness:240, ec:620,  fluoride:2.6, do:6.8},
+  acid:    {ph:5.1, hardness:480, ec:1850, fluoride:1.1, do:5.4},
+  sewage:  {ph:7.3, hardness:310, ec:920,  fluoride:.85, do:2.2}
+};
+
+/* ==========================================================================
+   SECTION 3: SHORTCUT: $(id)
+   Short alias for document.getElementById.
+   ========================================================================== */
+const $ = id => document.getElementById(id);
+/* ==========================================================================
+   SECTION 4: FUNCTION fmt(p, v)
+   Formats a sensor value with its decimals and unit, e.g. '7.40' or '180 mg/L'.
+   ========================================================================== */
+const fmt = (p, v) => v.toFixed(p.dec) + (p.unit ? ' ' + p.unit : '');
+
+/* ==========================================================================
+   SECTION 5: FUNCTION zoneOf(p, v)
+   Finds which safety zone (safe / warn / danger) a sensor value falls into.
+   ========================================================================== */
+function zoneOf(p, v) {
+  for (let i = 0; i < p.zones.length; i++) {
+    const z = p.zones[i];
+    if (i === p.zones.length - 1 || v < z.to || (z.incl && v <= z.to)) return z;
+  }
+}
+
+/* ==========================================================================
+   SECTION 6: FUNCTION buildUI()
+   Generates the 5 sliders and 5 spectrum charts from the PARAMS table.
+   ========================================================================== */
+function buildUI() {
+  $('sliders').innerHTML = PARAMS.map(p => `
+    <div class="slider-group">
+      <div class="slider-header">
+        <span>${p.name}</span><span class="slider-limit">${p.limit}</span>
+        <span class="slider-val" id="val-${p.id}"></span>
+      </div>
+      <input type="range" id="${p.id}" min="${p.smin}" max="${p.smax}" step="${p.step}" value="${p.def}" oninput="onInput()">
+    </div>`).join('');
+
+  $('spectrums').innerHTML = PARAMS.map((p, i) => {
+    const span = p.cmax - p.cmin;
+    let prev = p.cmin;
+    const segs = p.zones.map(z => { const w = (z.to - prev) / span * 100; prev = z.to; return `<div class="${z.lvl}" style="width:${w}%" title="${z.badge}"></div>`; }).join('');
+    const legend = p.zones.map(z => `<div class="zone"><b class="${z.lvl}">${z.t}</b>${z.d}</div>`).join('');
+    return `<div class="sp">
+      <div class="sp-top"><span class="sp-title">${i + 1}. ${p.name}${p.unit ? ' in ' + p.unit : ''}</span><span class="pill" id="badge-${p.id}"></span></div>
+      <div class="track"><div class="bar">${segs}</div><div class="needle" id="needle-${p.id}"></div></div>
+      <div class="legend">${legend}</div></div>`;
+  }).join('');
+}
+
+/* ==========================================================================
+   SECTION 7: FUNCTION evaluate(values)
+   Classifies each parameter, moves the chart needles, updates badges and value readouts; returns danger and warning lists.
+   ========================================================================== */
+function evaluate(values) {
+  const danger = [], warn = [];
+  PARAMS.forEach(p => {
+    const v = values[p.id], z = zoneOf(p, v);
+    const badge = $('badge-' + p.id);
+    badge.className = 'pill ' + z.lvl;
+    badge.textContent = z.badge;
+    $('needle-' + p.id).style.left = Math.max(0, Math.min(100, (v - p.cmin) / (p.cmax - p.cmin) * 100)) + '%';
+    $('val-' + p.id).textContent = fmt(p, v);
+    if (z.lvl === 'danger') danger.push(z.msg + ' [' + fmt(p, v) + ']');
+    if (z.lvl === 'warn') warn.push(z.msg + ' [' + fmt(p, v) + ']');
+  });
+  return {danger, warn};
+}
+
+/* ==========================================================================
+   SECTION 8: FUNCTION readValues()
+   Reads the current slider positions into one object {ph, hardness, ec, fluoride, do}.
+   ========================================================================== */
+function readValues() {
+  const v = {};
+  PARAMS.forEach(p => v[p.id] = parseFloat($(p.id).value));
+  return v;
+}
+
+/* ==========================================================================
+   SECTION 9: FUNCTION render(values)
+   Decision engine output: banner state, reasons list and the solenoid valve / water-flow animation.
+   ========================================================================== */
+function render(values) {
+  const {danger, warn} = evaluate(values);
+  const total = PARAMS.length;
+  const passed = total - danger.length - warn.length;
+  const state = danger.length ? 'unsafe' : warn.length ? 'caution' : 'safe';
+
+  $('banner').className = 'banner ' + state;
+  $('status').textContent = {safe:'SAFE & POTABLE', caution:'SAFE WITH CAUTION', unsafe:'HAZARDOUS / UNSAFE'}[state];
+  $('sub').textContent = state === 'unsafe'
+    ? `${danger.length} critical violation(s) | Emergency shutoff triggered`
+    : `${passed}/${total} parameters ideal | ${warn.length} advisory | Supply remains open`;
+
+  const items = [];
+  danger.forEach(m => items.push(`<li class="violation">⚠ ${m}</li>`));
+  warn.forEach(m => items.push(`<li class="caution">ℹ ${m}</li>`));
+  if (!items.length) items.push('<li class="ok">✓ All 5 parameters are within ideal BIS IS 10500 ranges.</li>');
+  else if (!danger.length) items.push('<li class="ok">✓ No parameter exceeds a BIS shutoff limit, so the valve stays open.</li>');
+  $('reasons').innerHTML = items.join('');
+
+  const closed = danger.length > 0;
+  $('water').classList.toggle('stopped', closed);
+  $('gate').classList.toggle('closed', closed);
+  $('pipeStatus').textContent = closed
+    ? '✖ EMERGENCY SHUTOFF: Solenoid valve closed to prevent ingestion'
+    : '● PIPE OPEN: Water flowing normally to households';
+  $('pipeStatus').style.color = closed ? 'var(--d-fg)' : 'var(--bs-fg)';
+  return state;
+}
+
+/* ==========================================================================
+   SECTION 10: FUNCTION onInput()
+   Slider event handler: re-renders immediately and schedules a debounced audit-log entry.
+   ========================================================================== */
+let logTimer = null;
+function onInput() {
+  const values = readValues();
+  const state = render(values);
+  clearTimeout(logTimer);
+  logTimer = setTimeout(() => addRow(values, state), 600);
+}
+
+/* ==========================================================================
+   SECTION 11: FUNCTION addRow(v, state)
+   Adds one row to the telemetry audit log (keeps the latest 20).
+   ========================================================================== */
+function addRow(v, state) {
+  const tr = document.createElement('tr');
+  const label = {safe:'SAFE', caution:'CAUTION', unsafe:'UNSAFE'}[state];
+  tr.innerHTML = `<td>${new Date().toLocaleTimeString()}</td><td>${v.ph.toFixed(2)}</td><td>${v.hardness}</td><td>${v.ec}</td>
+    <td>${v.fluoride.toFixed(2)}</td><td>${v.do.toFixed(1)}</td>
+    <td><span class="st ${state}">${label}</span></td><td>${state === 'unsafe' ? 'CLOSED' : 'OPEN'}</td>`;
+  const tb = $('logBody');
+  tb.insertBefore(tr, tb.firstChild);
+  while (tb.children.length > 20) tb.removeChild(tb.lastChild);
+}
+
+/* ==========================================================================
+   SECTION 12: FUNCTION clearLog()
+   Empties the telemetry audit log table.
+   ========================================================================== */
+function clearLog() { $('logBody').innerHTML = ''; }
+
+/* ==========================================================================
+   SECTION 13: FUNCTION applyPreset(name)
+   Loads a preset scenario into the sliders, evaluates it and logs it.
+   ========================================================================== */
+function applyPreset(name) {
+  const pr = PRESETS[name];
+  PARAMS.forEach(p => $(p.id).value = pr[p.id]);
+  clearTimeout(logTimer);
+  const values = readValues();
+  addRow(values, render(values));
+}
+
+/* ==========================================================================
+   SECTION 14: FUNCTION applyTheme(theme)
+   Sets data-theme on <html> (switching every CSS variable) and updates the toggle button label.
+   ========================================================================== */
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  $('themeBtn').textContent = theme === 'dark' ? '☀️ Light mode' : '🌙 Dark mode';
+}
+
+/* ==========================================================================
+   SECTION 15: FUNCTION initTheme()
+   Picks the saved theme, else the device's dark/light preference, and applies it.
+   ========================================================================== */
+function initTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem('iwqms-theme'); } catch (e) {}
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+}
+
+/* ==========================================================================
+   SECTION 16: FUNCTION toggleTheme()
+   Button handler: switches between dark and light mode and remembers the choice.
+   ========================================================================== */
+function toggleTheme() {
+  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  try { localStorage.setItem('iwqms-theme', next); } catch (e) {}
+}
+
+/* ==========================================================================
+   SECTION 17: INITIALISATION (window.onload)
+   Applies the theme, builds the interface and starts with the Clean Tap Water scenario.
+   ========================================================================== */
+window.onload = () => { initTheme(); buildUI(); applyPreset('clean'); };
+</script>
+</body>
+</html>
