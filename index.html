@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Intelligent Water Quality Monitoring System (IWQMS)</title>
 <style>
 /* THEME VARIABLES: light is the default; [data-theme="dark"] overrides them */
@@ -73,6 +73,50 @@ th{background:var(--surf);color:var(--ink3);padding:8px 10px;position:sticky;top
 td{padding:8px 10px;border-bottom:1px solid var(--surf);color:var(--ink2);white-space:nowrap}
 .st{padding:2px 6px;border-radius:4px;font-weight:700;font-size:11px}
 .st.safe{background:var(--s-bg);color:var(--s-fg)}.st.caution{background:var(--w-bg);color:var(--w-fg)}.st.unsafe{background:var(--d-bg);color:var(--d-fg)}
+/* ===== RESPONSIVE: desktop, tablet and mobile ===== */
+html{-webkit-text-size-adjust:100%}
+body{padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
+.grid>div{min-width:0}                      /* stop wide content from overflowing grid columns */
+.btn,input[type=range]{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+input[type=range]{touch-action:pan-y}       /* sliders drag sideways, page still scrolls vertically */
+.table-wrap{-webkit-overflow-scrolling:touch}
+@media(max-width:900px){
+  .badges{width:100%}
+}
+@media(max-width:600px){
+  body{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  header{padding:14px 16px;margin-bottom:14px;gap:12px}
+  header h1{font-size:18px;line-height:1.3}
+  header p{font-size:12.5px}
+  .badges{gap:8px}
+  .badge{font-size:11px;padding:5px 10px}
+  .grid{gap:0}
+  .card{padding:14px;margin-bottom:14px;border-radius:10px}
+  .card-title{font-size:15px}
+  /* bigger touch targets */
+  .btn{min-height:44px;font-size:13px}
+  .presets{grid-template-columns:1fr 1fr}
+  input[type=range]{height:8px}
+  input[type=range]::-webkit-slider-thumb{width:28px;height:28px}
+  input[type=range]::-moz-range-thumb{width:28px;height:28px}
+  .slider-group{margin-bottom:22px}
+  /* slider header: name on its own row, limit + value beneath */
+  .slider-header{flex-wrap:wrap}
+  .slider-header>span:first-child{flex:1 1 100%}
+  .slider-limit{margin-left:0}
+  .slider-val{margin-left:auto}
+  /* spectrum charts: stack legend vertically */
+  .sp{padding:12px}
+  .sp-top{flex-wrap:wrap}
+  .legend{flex-direction:column;gap:6px;font-size:12px}
+  .zone,.zone:nth-child(n){text-align:left}
+  .pipe-section{padding:20px 10px}
+  .status{font-size:20px}
+  .sub{font-size:12.5px}
+  .reasons li{font-size:12.5px}
+  th,td{padding:7px 8px}
+  .table-wrap{max-height:220px}
+}
 </style>
 </head>
 <body>
